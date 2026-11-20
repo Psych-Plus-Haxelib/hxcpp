@@ -1,4 +1,10 @@
 setlocal enabledelayedexpansion
+@if exist "%HXCPP_VSDEV_CMD%" (
+	@call "%HXCPP_VSDEV_CMD%" -arch=amd64 -host_arch=amd64 -app_platform=Desktop -no_logo
+	@echo HXCPP_VARS
+	@set
+	exit
+)
 @if exist "%HXCPP_MSVC%\..\..\VC\" (
 	@if not exist "%HXCPP_MSVC%\..\..\VC\bin\x86_amd64\vcvarsx86_amd64.bat" (
 		@echo Error: the specified MSVC version does not have vcvarsx86_amd64.bat setup script

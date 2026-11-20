@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "name": "psych-hxcpp-readable",
+  "haxe": {
+    "version": "4.3.7",
+    "sourceRef": "e0b355c6be312c1b17382603f018cf52522ec651",
+    "branch": "psych-readable-v1",
+    "define": "HXCPP_READABLE"
+  },
+  "hxcpp": {
+    "commit": "3fcfe0948600de19ca311edcb03f542f269dd2dd",
+    "apiLevel": 430
+  },
+  "runtimeChangesRequired": false
+}
