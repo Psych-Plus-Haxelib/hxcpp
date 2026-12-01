@@ -554,10 +554,9 @@ class BuildTool
             addOutput("config",filename);
          }
 
-
          var nvcc = group.mNvcc;
          var first = true;
-         var groupHeader = (!Log.quiet && !Log.verbose) ? function()
+         var groupHeader = (!Log.quiet && Log.verbose) ? function()
          {
             if (first)
             {
@@ -567,52 +566,27 @@ class BuildTool
                   first = false;
                   Log.lock();
                   Log.println("");
-                  if (!compileStagePrinted)
-                  {
-                     Log.info("\x1b[36;1m[Stage] Compiling C++ sources\x1b[0m");
-                     compileStagePrinted = true;
-                  }
                   Log.info("\x1b[33;1mCompiling group: " + group.mId + " (" + to_be_compiled.length + " file" + (to_be_compiled.length==1 ? "" : "s") + ")\x1b[0m");
-                  var message = "\x1b[1m" + (nvcc ? getNvcc() : mCompiler.mExe) + "\x1b[0m";
-                  var flags = group.mCompilerFlags;
-                  if (!nvcc)
-                     flags = flags.concat(mCompiler.getFlagStrings());
-                  else
-                     flags = flags.concat( BuildTool.getNvccFlags() );
-
-                  for (compilerFlag in flags)
-                  {
-                     if (StringTools.startsWith(compilerFlag, "-D"))
-                     {
-                        var index = compilerFlag.indexOf("(");
-                        if (index > -1)
-                        {
-                           message += " \x1b[1m" + compilerFlag.substr(0, index) + "\x1b[0m\x1b[2m" + compilerFlag.substr(index) + "\x1b[0m";
-                        }
-                        else
-                        {
-                           message += " \x1b[1m" + compilerFlag + "\x1b[0m";
-                        }
-                     }
-                     else
-                     {
-                        message += " \x1b[0m" + compilerFlag + "\x1b[0m";
-                     }
-                  }
-                  message += " \x1b[2m...\x1b[0m \x1b[2mtags=" + group.mTags.split(",") + "\x1b[0m";
-                  Log.info(message);
                   Log.unlock();
                }
                groupMutex.release();
             }
          } : null;
 
+         if (someCompiled && !compileStagePrinted)
+         {
+            if (!Log.verbose)
+               Log.println("");
+            Log.info("\x1b[36;1m[Stage] Compiling C++ sources\x1b[0m");
+            compileStagePrinted = true;
+         }
+
          Profile.push("compile");
 
          var compileStart = haxe.Timer.stamp();
 
          var compile_progress = null;
-         if (!Log.verbose)
+         if (!Log.verbose && to_be_compiled.length > 0)
             compile_progress = new Progress(0,to_be_compiled.length);
 
          if (threadPool==null)
@@ -643,7 +617,7 @@ class BuildTool
          if (!Log.verbose && compile_progress != null)
             Log.println("");
 
-         if (!Log.verbose)
+         if (!Log.verbose && to_be_compiled.length > 0)
          {
             var compileElapsed = haxe.Timer.stamp() - compileStart;
             Log.info('Compiled group ' + group.mId + ': ' + to_be_compiled.length + ' files in ' + (Std.int(compileElapsed * 10) / 10) + 's');

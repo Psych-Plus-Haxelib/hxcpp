@@ -105,6 +105,18 @@ class ProcessManager
       return message;
    }
 
+   private static function formatVerboseCommand(command:String, args:Array<String>, text:String = "Running command"):String
+   {
+      var lines = [" - \x1b[1m" + text + ":\x1b[0m", "      Executable: " + command];
+      if (args.length > 0)
+      {
+         lines.push("      Arguments:");
+         for (arg in args)
+            lines.push("         " + arg);
+      }
+      return lines.join("\n");
+   }
+
    public static function runCommand(path:String, command:String, args:Array<String>, print:Bool = true, safeExecute:Bool = true, ignoreErrors:Bool = false,?inText:String):Int
    {
       args = dup(args);
@@ -254,7 +266,7 @@ class ProcessManager
       else
       {
          var text = inText==null ?  "Running command" : inText;
-         Log.info("", " - \x1b[1m" + text + ":\x1b[0m " + formatMessage(command, args));
+         Log.info("", formatVerboseCommand(command, args, text));
       }
       
       var result = 0;
@@ -296,7 +308,7 @@ class ProcessManager
       if ( !Log.quiet)
       {
          var text = inText==null ? "Running process" : inText;
-         Log.info("", " - \x1b[1m" + text + ":\x1b[0m " + formatMessage(command, args));
+         Log.info("", formatVerboseCommand(command, args, text));
       }
       else
       {
@@ -392,7 +404,7 @@ class ProcessManager
          Log.info(inText,"");
 
       if (!Log.quiet)
-         Log.v(" - \x1b[1mRunning command:\x1b[0m " + formatMessage(command, args));
+         Log.v(formatVerboseCommand(command, args));
       Log.unlock();
 
       var output = new Array<String>();
